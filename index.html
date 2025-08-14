@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Congredata – Landing + Nota AFP (todo en uno)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root { --brand-primary:#173B6C; --brand-primarySoft:#E8F0FB; --brand-accent:#FFBA00; --brand-text:#1E2A3B;
+              --ok:#2C9A5F; --no:#C44646; --abst:#D2A23C; }
+      body { background:#F6F8FF; color: var(--brand-text); }
+      .container { max-width: 1200px; }
+      html { scroll-behavior: smooth; }
+    </style>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const BRAND = {
+        primary: getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim(),
+        primarySoft: getComputedStyle(document.documentElement).getPropertyValue('--brand-primarySoft').trim(),
+        accent: getComputedStyle(document.documentElement).getPropertyValue('--brand-accent').trim(),
+        text: getComputedStyle(document.documentElement).getPropertyValue('--brand-text').trim(),
+        ok: getComputedStyle(document.documentElement).getPropertyValue('--ok').trim(),
+        no: getComputedStyle(document.documentElement).getPropertyValue('--no').trim(),
+        abst: getComputedStyle(document.documentElement).getPropertyValue('--abst').trim(),
+      };
+
+      const Avatar = ({ size=76, bg='var(--brand-primary)' }) => (
+        <svg width={size} height={size} viewBox="0 0 100 100" style={{ background:'transparent', borderRadius:'9999px' }}>
+          <circle cx="50" cy="50" r="50" fill={bg} />
+          <circle cx="50" cy="36" r="18" fill="#fff" />
+          <rect x="25" y="54" width="50" height="26" rx="13" fill="#fff" />
+        </svg>
+      );
+
+      const Badge = ({ children, tone='primary' }) => {
+        const bg = tone==='primary' ? BRAND.primary : BRAND.accent;
+        const color = tone==='primary' ? '#fff' : '#111';
+        return <span className="inline-flex items-center rounded-xl px-3 py-1 text-sm font-semibold" style={{ background:bg, color }}>{children}</span>
+      }
+
+      const Stepper = ({ active=2 }) => {
+        const steps = ["Ingreso","Comisión","Dictamen","Pleno","Autógrafa","Ejecutivo","Promulgación/Obs.","Reglamentación SBS","Aplicación (AFP)"];
+        return (
+          <div className="w-full">
+            <div className="flex items-center justify-between px-2">
+              {steps.slice(0,-1).map((_, i) => (
+                <div key={i} className="h-[14px] flex-1 mx-1 rounded-full" style={{ background: i < active ? BRAND.accent : BRAND.primarySoft }} />
+              ))}
+            </div>
+            <div className="grid grid-cols-9 gap-2 mt-2 text-xs sm:text-sm text-slate-600">
+              {steps.map((s,i)=>(
+                <div key={s} className="text-center" style={{ color: i<=active ? BRAND.text : '#64748b' }}>{s}</div>
+              ))}
+            </div>
+          </div>
+        );
+      };
+
+      function Header({ onNavToLandingSection }){ 
+        return (
+          <header className="w-full bg-white border-b sticky top-0 z-40" style={{ borderColor: BRAND.primarySoft }}>
+            <div className="container mx-auto px-4 py-4 flex items-center gap-4">
+              <a href="#landing" className="flex items-center gap-3 group" aria-label="Ir a inicio">
+                <div className="rounded-2xl p-2" style={{ background: BRAND.primarySoft }}>
+                  <svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true">
+                    <rect x="8" y="8" width="84" height="84" rx="16" fill={BRAND.primary} />
+                    <polygon points="30,45 50,30 70,45" fill={BRAND.accent} />
+                    <rect x="36" y="48" width="8" height="28" rx="4" fill="#fff" />
+                    <rect x="48" y="40" width="8" height="36" rx="4" fill="#fff" />
+                    <rect x="60" y="48" width="8" height="28" rx="4" fill="#fff" />
+                  </svg>
+                </div>
+                <span className="font-semibold text-xl group-hover:opacity-80" style={{ color: BRAND.primary }}>Congredata</span>
+              </a>
+              <nav className="hidden md:flex ml-6 gap-6 text-slate-600">
+                <a href="#landing" className="hover:text-slate-900">Inicio</a>
+                <button className="hover:text-slate-900" onClick={()=>onNavToLandingSection('features')}>Características</button>
+                <button className="hover:text-slate-900" onClick={()=>onNavToLandingSection('how')}>Cómo funciona</button>
+                <button className="hover:text-slate-900" onClick={()=>onNavToLandingSection('faq')}>Preguntas</button>
+                <a href="#article" className="hover:text-slate-900">Nota AFP</a>
+              </nav>
+              <div className="ml-auto hidden md:block">
+                <a href="#article" className="rounded-xl px-4 py-2 font-semibold shadow-sm hover:shadow transition text-white" style={{ background: BRAND.primary }}>Ver nota</a>
+              </div>
+            </div>
+          </header>
+        );
+      }
+
+      function Landing(){
+        return (
+          <>
+            <section id="hero" className="container mx-auto px-4 py-12 md:py-16">
+              <div className="grid md:grid-cols-2 gap-10 items-center">
+                <div>
+                  <div className="flex gap-2 mb-4">
+                    <span className="inline-flex items-center rounded-xl px-3 py-1 text-sm font-semibold text-white" style={{ background: BRAND.primary }}>Datos cívicos</span>
+                    <span className="inline-flex items-center rounded-xl px-3 py-1 text-sm font-semibold" style={{ background: BRAND.accent, color: '#111' }}>Alertas</span>
+                  </div>
+                  <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4">
+                    Convierte el Congreso en <span style={{ color: BRAND.primary }}>datos útiles</span>.
+                  </h1>
+                  <p className="text-lg text-slate-700 mb-6">
+                    Explicamos procesos legislativos con notas claras, flujogramas y trazabilidad. Sigue temas,
+                    proyectos y bancadas; recibe alertas en el momento oportuno.
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <a href="#article" className="rounded-xl px-5 py-3 font-semibold shadow-sm hover:shadow transition text-white" style={{ background: BRAND.primary }}>Ver ejemplo de nota</a>
+                    <a href="#landing-how" className="rounded-xl px-5 py-3 font-semibold hover:shadow transition" style={{ background: BRAND.primarySoft }}>Explorar características</a>
+                  </div>
+                  <p className="mt-3 text-sm text-slate-500">Sin registro. Demo navegable.</p>
+                </div>
+                <div className="rounded-3xl overflow-hidden shadow-sm border" style={{ background: BRAND.primarySoft, borderColor: BRAND.primarySoft }}>
+                  <svg viewBox="0 0 800 420" className="w-full h-full">
+                    <defs>
+                      <linearGradient id="g2" x1="0" x2="1" y1="0" y2="1">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.4"/>
+                        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="0" y="0" width="800" height="420" fill="url(#g2)"/>
+                    <polygon points="240,150 400,60 560,150" fill={BRAND.primary}/>
+                    <rect x="220" y="150" width="24" height="220" fill={BRAND.primary}/>
+                    <rect x="556" y="150" width="24" height="220" fill={BRAND.primary}/>
+                    <rect x="340" y="120" width="38" height="220" rx="12" fill={BRAND.accent}/>
+                    <rect x="380" y="150" width="38" height="190" rx="12" fill={BRAND.accent}/>
+                    <rect x="300" y="150" width="38" height="190" rx="12" fill={BRAND.accent}/>
+                  </svg>
+                </div>
+              </div>
+            </section>
+
+            <section id="landing-features" className="container mx-auto px-4 py-12">
+              <h2 className="text-3xl font-bold mb-8">Características</h2>
+              <div className="grid md:grid-cols-3 gap-6">
+                {[
+                  ["Notas con trazabilidad","Explicamos el contexto, los actores y la ruta del proyecto con enlaces a fuentes y votaciones."],
+                  ["Flujogramas claros","Visualiza estados como Ingreso, Comisión, Dictamen, Pleno, Autógrafa y Promulgado."],
+                  ["Alertas por tema/proyecto","Recibe notificaciones por correo o web cuando cambie el estado de un tema seguido."],
+                  ["Perfiles y votaciones","Consulta votos por congresista, bancada y sesión, con históricos y filtros."],
+                  ["Audio en cada nota","Escucha resúmenes con voz sintética o locución, optimizados para móvil."],
+                  ["Etiquetas & búsqueda","Encuentra rápido por tema, autor, bancada, estado o fecha."],
+                ].map(([title,desc])=> (
+                  <div key={title} className="bg-white rounded-2xl p-6 shadow-sm border" style={{ borderColor: BRAND.primarySoft }}>
+                    <h3 className="font-semibold mb-2">{title}</h3>
+                    <p className="text-slate-600 text-sm">{desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section id="landing-how" className="container mx-auto px-4 py-12">
+              <h2 className="text-3xl font-bold mb-8">Cómo funciona</h2>
+              <div className="grid md:grid-cols-3 gap-6">
+                {[
+                  ["1. Fuentes","Reunimos información pública: proyectos, dictámenes, actas y agendas. Priorizamos datos oficiales."],
+                  ["2. Procesamos","Normalizamos, etiquetamos y construimos flujos del proceso legislativo para cada caso."],
+                  ["3. Publicamos & alertamos","Publicamos notas explicativas y te avisamos cuando haya cambios relevantes."],
+                ].map(([title,desc])=> (
+                  <div key={title} className="bg-white rounded-2xl p-6 shadow-sm border" style={{ borderColor: BRAND.primarySoft }}>
+                    <div className="text-sm font-semibold mb-1" style={{ color: BRAND.primary }}>{title}</div>
+                    <p className="text-slate-600 text-sm">{desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="container mx-auto px-4 py-12">
+              <div className="rounded-3xl p-6 md:p-8 border shadow-sm flex flex-col md:flex-row md:items-center gap-4" style={{ background: BRAND.primarySoft, borderColor: BRAND.primarySoft }}>
+                <div className="md:flex-1">
+                  <h3 className="text-2xl font-semibold mb-1">Prueba la demo navegable</h3>
+                  <p className="text-slate-700">Explora una nota ejemplo con flujograma, trazabilidad y alertas.</p>
+                </div>
+                <a href="#article" className="rounded-xl px-5 py-3 font-semibold shadow-sm hover:shadow transition text-white" style={{ background: BRAND.primary }}>Abrir demo</a>
+              </div>
+            </section>
+
+            <section id="landing-faq" className="container mx-auto px-4 py-12">
+              <h2 className="text-3xl font-bold mb-8">Preguntas frecuentes</h2>
+              <div className="space-y-3" id="faq-list"></div>
+            </section>
+
+            <footer className="mt-8 border-t">
+              <div className="container mx-auto px-4 py-8 text-sm text-slate-600">
+                <div className="flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+                  <div>© 2025 Congredata · Datos abiertos · Privacidad · Términos</div>
+                  <div className="text-slate-500">Hecho con ♥ para la transparencia</div>
+                </div>
+              </div>
+            </footer>
+          </>
+        );
+      }
+
+      function Article(){
+        return (
+          <main className="max-w-5xl mx-auto px-4 py-10 md:py-12">
+            <article className="rounded-3xl p-6 md:p-8 shadow-sm border bg-white" style={{ borderColor: BRAND.primarySoft }}>
+              <div className="space-y-6 md:space-y-8">
+                <header className="space-y-3">
+                  <div className="flex gap-2">
+                    <Badge>AFP</Badge>
+                    <Badge tone="accent">Economía</Badge>
+                  </div>
+                  <h1 className="text-3xl md:text-5xl font-bold leading-tight" style={{ color: BRAND.text }}>
+                    Octavo retiro de la AFP: claves, plazos y puntos en debate
+                  </h1>
+                  <p className="text-lg text-slate-700">
+                    ¿Quiénes podrían retirar, cuánto y cuándo? Te explicamos el estado del proceso y el paso inmediato que viene.
+                  </p>
+                </header>
+
+                <div className="rounded-3xl overflow-hidden" style={{ background: BRAND.primarySoft }}>
+                  <svg viewBox="0 0 800 360" className="w-full h-[360px]">
+                    <polygon points="250,110 400,30 550,110" fill={BRAND.primary} />
+                    <rect x="230" y="110" width="24" height="180" fill={BRAND.primary} />
+                    <rect x="546" y="110" width="24" height="180" fill={BRAND.primary} />
+                    <rect x="330" y="90" width="80" height="200" rx="20" fill={BRAND.accent} />
+                    <rect x="420" y="110" width="80" height="180" rx="20" fill={BRAND.accent} />
+                    <rect x="240" y="110" width="80" height="180" rx="20" fill={BRAND.accent} />
+                  </svg>
+                </div>
+
+                <div className="space-y-3 text-lg leading-8 text-slate-800">
+                  <p>La propuesta busca otorgar liquidez temporal y opcional a afiliados del Sistema Privado de Pensiones ante mayores costos de vida y deudas de corto plazo, permitiendo un retiro extraordinario de fondos sin modificar el marco de aportes ni la administración regular de las cuentas individuales.</p>
+                  <p>El monto máximo planteado es de 4 UIT (S/ 20,600). El desembolso se realizaría en cuatro armadas mensuales de S/ 5,150, empezando 30 días después de que la norma se publique.</p>
+                  <p>Podrán acceder afiliados activos o inactivos del SPP con cuenta individual. La solicitud será virtual desde las webs de cada AFP, con cronograma por DNI. Luego de la publicación, la SBS emitirá el reglamento con fechas, validación de identidad y cuentas de abono.</p>
+                </div>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-bold" style={{ color: BRAND.text }}>Principales puntos de la propuesta</h2>
+                  <ul className="space-y-3 text-slate-800">
+                    <li className="flex gap-3"><span className="w-2 h-2 rounded-full mt-3" style={{ background: BRAND.accent }}></span><span>Monto máximo: hasta 4 UIT (S/ 20,600 | US$ 5,493).</span></li>
+                    <li className="flex gap-3"><span className="w-2 h-2 rounded-full mt-3" style={{ background: BRAND.accent }}></span><span>Forma de pago: 4 armadas mensuales de S/ 5,150 (US$ 1,373), iniciando 30 días después de publicada la norma.</span></li>
+                    <li className="flex gap-3"><span className="w-2 h-2 rounded-full mt-3" style={{ background: BRAND.accent }}></span><span>Quiénes pueden solicitar: afiliados activos o inactivos del SPP con cuenta individual; se excluye a pensionistas bajo renta vitalicia en pago.</span></li>
+                  </ul>
+                </section>
+
+                <section className="space-y-3">
+                  <h3 className="text-2xl font-bold" style={{ color: BRAND.text }}>Autor del proyecto</h3>
+                  <div className="flex items-start gap-5">
+                    <div className="shrink-0"><Avatar size={110} bg={BRAND.primary} /></div>
+                    <div>
+                      <div className="text-xl md:text-2xl font-semibold">Camila Rivas — Alianza Nacional</div>
+                      <div className="text-slate-600">Región que representa: Arequipa</div>
+                      <p className="text-slate-700 mt-1">Abogada (Maestría en Políticas Públicas). Ex gerenta de Desarrollo Económico de la Municipalidad Provincial de Arequipa (2019–2021) y asesora técnica en la Comisión de Presupuesto (2022). Integrante de Economía y Fiscalización.</p>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="space-y-3">
+                  <h3 className="text-2xl font-bold" style={{ color: BRAND.text }}>Flujograma — Estado actual</h3>
+                  <div className="rounded-2xl p-4 border" style={{ borderColor: BRAND.primarySoft }}>
+                    <Stepper active={2} />
+                  </div>
+                </section>
+
+                <section className="space-y-3">
+                  <h3 className="text-2xl font-bold" style={{ color: BRAND.text }}>Qué sigue (siguiente etapa)</h3>
+                  <div className="rounded-2xl p-5" style={{ background: BRAND.primarySoft }}>
+                    <div className="font-semibold text-lg">Paso inmediato: Agendar debate en el Pleno</div>
+                    <div className="text-slate-700">Responsable: Consejo Directivo del Congreso</div>
+                    <div className="text-slate-700">Plazo estimado: 1–2 semanas para fijar fecha</div>
+                  </div>
+                </section>
+
+                <section className="space-y-4">
+                  <h3 className="text-2xl font-bold" style={{ color: BRAND.text }}>Resultados de la votación — Comisión de Economía (08/08/2025)</h3>
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <div className="rounded-2xl border bg-white p-4" style={{ borderColor: BRAND.primarySoft }}>
+                      <span className="inline-flex px-3 py-1 rounded-xl text-white text-sm font-semibold" style={{ background: BRAND.ok }}>A favor</span>
+                      <div className="mt-3 grid grid-cols-2 gap-4">
+                        {["Camila Rivas","Sergio Valderrama","María Torres","José Huamán","Lucía Gamarra","Diego Pardo","Carla Pinedo","Héctor Yupanqui","Rocío Salazar","Alonso Ibáñez","Fiorella Campos","Carlos Mendoza"].map((n,i)=>(
+                          <div key={i} className="text-center">
+                            <div className="mx-auto w-[76px] h-[76px] rounded-full overflow-hidden"><Avatar size={76} bg={BRAND.ok} /></div>
+                            <div className="text-sm mt-1">{n}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border bg-white p-4" style={{ borderColor: BRAND.primarySoft }}>
+                      <span className="inline-flex px-3 py-1 rounded-xl text-white text-sm font-semibold" style={{ background: BRAND.no }}>En contra</span>
+                      <div className="mt-3 grid grid-cols-2 gap-4">
+                        {["Ana Quispe","Felipe Arrieta","Mariela Cárdenas"].map((n,i)=>(
+                          <div key={i} className="text-center">
+                            <div className="mx-auto w-[76px] h-[76px] rounded-full overflow-hidden"><Avatar size={76} bg={BRAND.no} /></div>
+                            <div className="text-sm mt-1">{n}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border bg-white p-4" style={{ borderColor: BRAND.primarySoft }}>
+                      <span className="inline-flex px-3 py-1 rounded-xl text-white text-sm font-semibold" style={{ background: BRAND.abst }}>Abstención</span>
+                      <div className="mt-3 grid grid-cols-2 gap-4">
+                        {["Germán Ruiz"].map((n,i)=>(
+                          <div key={i} className="text-center">
+                            <div className="mx-auto w-[76px] h-[76px] rounded-full overflow-hidden"><Avatar size={76} bg={BRAND.abst} /></div>
+                            <div className="text-sm mt-1">{n}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </article>
+          </main>
+        );
+      }
+
+      function App(){
+        const [route, setRoute] = React.useState((window.location.hash.replace('#','') || 'landing').split('?')[0]);
+        const onNavToLandingSection = (id) => {
+          if (route !== 'landing') {
+            window.location.hash = 'landing';
+            setTimeout(() => {
+              document.getElementById('landing-'+id)?.scrollIntoView({ behavior:'smooth', block:'start' });
+            }, 40);
+          } else {
+            document.getElementById('landing-'+id)?.scrollIntoView({ behavior:'smooth', block:'start' });
+          }
+        };
+        React.useEffect(()=>{
+          const onHash = ()=> setRoute((window.location.hash.replace('#','') || 'landing').split('?')[0]);
+          window.addEventListener('hashchange', onHash);
+          return ()=> window.removeEventListener('hashchange', onHash);
+        },[]);
+        return (
+          <div className="min-h-screen">
+            <Header onNavToLandingSection={onNavToLandingSection} />
+            {route === 'article' ? <Article /> : <Landing />}
+          </div>
+        );
+      }
+
+      function initFAQ(){
+        const data = [
+          { q: '¿De dónde salen los datos?', a: 'De portales oficiales, diarios de debates, actas y fuentes públicas priorizando trazabilidad. En el MVP, la carga es editorial con automatizaciones progresivas.' },
+          { q: '¿Puedo recibir alertas por tema?', a: 'Sí. Puedes seguir proyectos y temas. Te avisamos por email o notificación web cuando cambie su estado.' },
+          { q: '¿Habrá perfiles de congresistas?', a: 'Sí. Incluirán votos, intervenciones y participación en comisiones con filtros por bancada y periodo.' },
+          { q: '¿La información está verificada?', a: 'Tenemos una política editorial y control de cambios. Cada nota incorpora enlaces a fuentes.' }
+        ];
+        const list = document.getElementById('faq-list');
+        if(!list) return;
+        data.forEach((item) => {
+          const li = document.createElement('div');
+          li.className = 'bg-white rounded-2xl shadow-sm border';
+          li.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--brand-primarySoft').trim();
+          li.innerHTML = `
+            <button class="w-full text-left px-5 py-4 font-semibold flex items-center justify-between">
+              <span>${item.q}</span>
+              <span class="text-slate-400">+</span>
+            </button>
+            <div class="px-5 pb-4 hidden text-slate-600">${item.a}</div>
+          `;
+          const btn = li.querySelector('button');
+          const panel = li.querySelector('div');
+          btn.addEventListener('click', () => panel.classList.toggle('hidden'));
+          list.appendChild(li);
+        });
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+      setTimeout(initFAQ, 60);
+    </script>
+  </body>
+</html>
